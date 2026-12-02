@@ -1,7 +1,9 @@
 import { PortableText } from '@portabletext/react';
 import { client, urlFor } from '@/sanity/client';
 
-export const revalidate = 60;
+export const runtime = 'edge';
+export const dynamic = 'force-dynamic';
+
 
 export default async function AboutPage() {
   const about = await client.fetch(`*[_type == "about"][0]`);
