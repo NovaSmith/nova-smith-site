@@ -15,14 +15,17 @@ function getVimeoEmbedUrl(url?: string) {
 }
 
 export default async function ProjectPage({ params }: { params: { slug: string } }) {
-  const [work, about] = await Promise.all([
-    client.fetch(`*[_type == "artwork" && slug.current == $slug][0]`, { slug: params.slug }),
-    client.fetch(`*[_type == "about"][0]{ email }`),
+  const [workList, aboutList] = await Promise.all([
+    client.fetch(`*[_type == "artwork" && slug.current == $slug]`, { slug: params.slug }),
+    client.fetch(`*[_type == "about"]{ email }`),
   ]);
+
+  const work = Array.isArray(workList) ? workList.at(0) : workList;
+  const about = Array.isArray(aboutList) ? aboutList.at(0) : aboutList;
 
   if (!work) {
     return (
-      <div className="max-w-[1440px] mx-auto px-6 md:px-14 py-24">
+      <div className="max-w-7xl mx-auto px-6 md:px-14 py-24">
         <p className="text-sm text-neutral-500">Project not found.</p>
         <Link href="/" className="text-sm underline mt-4 inline-block">Return to Works</Link>
       </div>
@@ -34,10 +37,8 @@ export default async function ProjectPage({ params }: { params: { slug: string }
   const hasSecondaryMedia = Boolean(vimeoEmbed) || Boolean(work.gallery?.length);
 
   return (
-    <article className="max-w-[1440px] mx-auto px-6 md:px-14 pt-8 md:pt-14 pb-32">
-      {/* Main Two-Page Project Spread */}
+    <article className="max-w-7xl mx-auto px-6 md:px-14 pt-8 md:pt-14 pb-32">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-start">
-        {/* Left Page: Primary Artwork */}
         <div>
           {work.mainImage && (
             <img
@@ -48,19 +49,17 @@ export default async function ProjectPage({ params }: { params: { slug: string }
           )}
         </div>
 
-        {/* Right Page: Title, Specifications, Statement & Film Link */}
         <div className="md:pt-2 max-w-lg">
           <h1 className="text-3xl md:text-5xl font-light tracking-tight text-neutral-900 mb-8">
             {work.title}
           </h1>
 
-          {/* Specifications Table */}
           {(work.specs?.length > 0 || work.year) && (
-            <dl className="grid grid-cols-[140px_1fr] gap-y-2.5 text-sm mb-10">
+            <dl className="grid grid-cols-3 gap-y-2.5 text-sm mb-10">
               {work.specs?.map((row: any, idx: number) => (
                 <div key={idx} className="contents">
-                  <dt className="text-neutral-500">{row.label}</dt>
-                  <dd className="text-neutral-900">
+                  <dt className="text-neutral-500 col-span-1">{row.label}</dt>
+                  <dd className="text-neutral-900 col-span-2">
                     {row.value}
                     {work.availableToEnquire && row.label?.toLowerCase() === 'status' && (
                       <a
@@ -75,21 +74,19 @@ export default async function ProjectPage({ params }: { params: { slug: string }
               ))}
               {work.year && !work.specs?.some((s: any) => s.label?.toLowerCase() === 'year') && (
                 <>
-                  <dt className="text-neutral-500">Year</dt>
-                  <dd className="text-neutral-900">{work.year}</dd>
+                  <dt className="text-neutral-500 col-span-1">Year</dt>
+                  <dd className="text-neutral-900 col-span-2">{work.year}</dd>
                 </>
               )}
             </dl>
           )}
 
-          {/* Editorial Description / Statement */}
           {work.description && (
-            <div className="space-y-4 text-sm md:text-[15px] leading-relaxed text-neutral-800">
+            <div className="space-y-4 text-sm md:text-base leading-relaxed text-neutral-800">
               <PortableText value={work.description} />
             </div>
           )}
 
-          {/* Fallback Vimeo Link */}
           {work.vimeoUrl && (
             <div className="mt-10">
               <a
@@ -105,7 +102,6 @@ export default async function ProjectPage({ params }: { params: { slug: string }
         </div>
       </div>
 
-      {/* Film & Additional Detail Images (Full-scale two-page spread grid) */}
       {hasSecondaryMedia && (
         <div className="mt-24 pt-16 border-t border-neutral-100 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-start">
           {vimeoEmbed && (
@@ -139,4 +135,3 @@ export default async function ProjectPage({ params }: { params: { slug: string }
     </article>
   );
 }
-
