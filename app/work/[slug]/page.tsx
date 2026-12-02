@@ -1,14 +1,17 @@
 export const runtime = 'edge';
+export const dynamic = 'force-dynamic';
+
 import Link from 'next/link';
 import { PortableText } from '@portabletext/react';
 import { client, urlFor } from '@/sanity/client';
 
-export const revalidate = 60;
-
 function getVimeoEmbedUrl(url?: string) {
   if (!url) return null;
-  const match = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-  return match ? `https://player.vimeo.com/video/${match[1]}` : null;
+  const match = url.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-zA-Z0-9]+))?/);
+  if (!match) return null;
+  const id = match[1];
+  const hash = match[2] ? `?h=${match[2]}` : '';
+  return `https://vimeo.com{id}${hash}`;
 }
 
 export default async function ProjectPage({ params }: { params: { slug: string } }) {
@@ -28,31 +31,20 @@ export default async function ProjectPage({ params }: { params: { slug: string }
 
   const vimeoEmbed = getVimeoEmbedUrl(work.vimeoUrl);
   const contactEmail = about?.email || 'studio@novasmith.co.uk';
+  const hasSecondaryMedia = Boolean(vimeoEmbed) || (work.gallery && work.gallery.length > 0);
 
   return (
     <article className="max-w-[1440px] mx-auto px-6 md:px-14 pt-8 md:pt-14 pb-32">
       {/* Main Two-Page Project Spread */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-start">
-        {/* Left Page: Primary Artwork & Integrated Vimeo Film */}
-        <div className="space-y-12">
+        {/* Left Page: Primary Artwork */}
+        <div>
           {work.mainImage && (
             <img
               src={urlFor(work.mainImage).width(1600).url()}
               alt={work.title}
               className="w-full h-auto object-contain"
             />
-          )}
-
-          {vimeoEmbed && (
-            <div className="aspect-video w-full bg-neutral-100">
-              <iframe
-                src={vimeoEmbed}
-                className="w-full h-full"
-                allow="autoplay; fullscreen; picture-in-picture"
-                allowFullScreen
-                title={`${work.title} film`}
-              />
-            </div>
           )}
         </div>
 
@@ -97,7 +89,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
             </div>
           )}
 
-          {/* Fallback Vimeo Link (matching prototype) */}
+          {/* Fallback Vimeo Link */}
           {work.vimeoUrl && (
             <div className="mt-10">
               <a
@@ -113,13 +105,25 @@ export default async function ProjectPage({ params }: { params: { slug: string }
         </div>
       </div>
 
-      {/* Additional Project Images (Paired two-page rhythm) */}
-      {work.gallery?.length > 0 && (
-        <div className="mt-24 pt-16 border-t border-neutral-100 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16">
-          {work.gallery.map((img: any, idx: number) => (
+      {/* Film & Additional Detail Images (Full-scale two-page spread grid) */}
+      {hasSecondaryMedia && (
+        <div className="mt-24 pt-16 border-t border-neutral-100 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-start">
+          {vimeoEmbed && (
+            <div className="w-full aspect-video bg-neutral-50">
+              <iframe
+                src={vimeoEmbed}
+                className="w-full h-full border-0"
+                allow="autoplay; fullscreen; picture-in-picture"
+                allowFullScreen
+                title={`${work.title} film`}
+              />
+            </div>
+          )}
+
+          {work.gallery?.map((img: any, idx: number) => (
             <img
               key={idx}
-              src={urlFor(img).width(1400).url()}
+              src={urlFor(img).width(1600).url()}
               alt={`${work.title} view ${idx + 2}`}
               className="w-full h-auto object-contain"
             />
