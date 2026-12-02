@@ -31,13 +31,13 @@ const portableComponents = {
 };
 
 export default async function AboutPage() {
-  const about = await client.fetch(`*[_type == "about"][0]`);
+  const aboutList = await client.fetch(`*[_type == "about"]`);
+  const about = Array.isArray(aboutList) ? aboutList.at(0) : aboutList;
   const insta = formatInstagram(about?.instagram);
 
   return (
-    <div className="max-w-[1440px] mx-auto px-6 md:px-14 pt-8 md:pt-14 pb-32">
+    <div className="max-w-7xl mx-auto px-6 md:px-14 pt-8 md:pt-14 pb-32">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-start">
-        {/* Left Page: Portrait / Studio Image & Contact */}
         <div>
           {about?.portrait && (
             <img
@@ -72,14 +72,13 @@ export default async function AboutPage() {
           </div>
         </div>
 
-        {/* Right Page: Biography & Exhibitions */}
         <div className="max-w-lg space-y-10">
           <h1 className="text-3xl md:text-4xl font-light tracking-tight text-neutral-900">
             {about?.heading || 'About'}
           </h1>
 
           {about?.biography ? (
-            <div className="space-y-4 text-sm md:text-[15px] leading-relaxed text-neutral-800">
+            <div className="space-y-4 text-sm md:text-base leading-relaxed text-neutral-800">
               <PortableText value={about.biography} components={portableComponents} />
             </div>
           ) : (
