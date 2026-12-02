@@ -1,0 +1,75 @@
+import { PortableText } from '@portabletext/react';
+import { client, urlFor } from '@/sanity/client';
+
+export const revalidate = 60;
+
+export default async function AboutPage() {
+  const about = await client.fetch(`*[_type == "about"][0]`);
+
+  return (
+    <div className="max-w-[1440px] mx-auto px-6 md:px-14 pt-8 md:pt-14 pb-32">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-start">
+        {/* Left Page: Portrait / Studio Image & Contact */}
+        <div>
+          {about?.portrait && (
+            <img
+              src={urlFor(about.portrait).width(1200).url()}
+              alt="Nova Smith"
+              className="w-full max-w-md h-auto object-contain mb-10"
+            />
+          )}
+
+          <div className="space-y-2 text-sm">
+            {about?.email && (
+              <p>
+                <span className="text-neutral-500 inline-block w-24">Email</span>
+                <a href={`mailto:${about.email}`} className="underline underline-offset-4 hover:opacity-60">
+                  {about.email}
+                </a>
+              </p>
+            )}
+            {about?.instagram && (
+              <p>
+                <span className="text-neutral-500 inline-block w-24">Instagram</span>
+                <a
+                  href={`https://instagram.com{about.instagram.replace('@', '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4 hover:opacity-60"
+                >
+                  {about.instagram}
+                </a>
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Right Page: Biography & Exhibitions */}
+        <div className="max-w-lg space-y-10">
+          <h1 className="text-3xl md:text-4xl font-light tracking-tight text-neutral-900">
+            {about?.heading || 'About'}
+          </h1>
+
+          {about?.biography ? (
+            <div className="space-y-4 text-sm md:text-[15px] leading-relaxed text-neutral-800">
+              <PortableText value={about.biography} />
+            </div>
+          ) : (
+            <p className="text-sm text-neutral-500">
+              Add your biography, exhibitions, and contact details inside Sanity Studio (/studio).
+            </p>
+          )}
+
+          {about?.exhibitions && (
+            <div className="pt-6 border-t border-neutral-100 space-y-3 text-sm leading-relaxed text-neutral-800">
+              <h2 className="text-xs uppercase tracking-widest text-neutral-500 mb-3">
+                Selected Exhibitions & Awards
+              </h2>
+              <PortableText value={about.exhibitions} />
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
