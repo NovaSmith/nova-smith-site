@@ -8,7 +8,7 @@ export const revalidate = 60;
 function getVimeoEmbedUrl(url?: string) {
   if (!url) return null;
   const match = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-  return match ? `https://vimeo.com{match[1]}` : null;
+  return match ? `https://player.vimeo.com/video/${match[1]}` : null;
 }
 
 export default async function ProjectPage({ params }: { params: { slug: string } }) {
