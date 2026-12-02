@@ -1,9 +1,8 @@
-import Link from 'next/link';
-import { client, urlFor } from '@/sanity/client';
-
 export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
 
+import Link from 'next/link';
+import { client, urlFor } from '@/sanity/client';
 
 async function getWorks() {
   return client.fetch(`
@@ -12,11 +11,8 @@ async function getWorks() {
       title,
       "slug": slug.current,
       section,
-      spreadLayout,
       mainImage,
       mainCaption,
-      rightImage,
-      rightCaption,
       year,
       vimeoUrl
     }
@@ -25,7 +21,7 @@ async function getWorks() {
 
 export default async function HomePage() {
   const works = await getWorks();
-  const mainSpreads = works.filter((w: any) => w.section !== 'archive');
+  const mainWorks = works.filter((w: any) => w.section !== 'archive');
   const archiveWorks = works.filter((w: any) => w.section === 'archive');
 
   if (works.length === 0) {
@@ -40,100 +36,46 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="max-w-[1440px] mx-auto px-6 md:px-14 pb-32">
-      {/* Part 1: Main Two-Page Spreads */}
-      <div className="divide-y divide-neutral-100">
-        {mainSpreads.map((work: any, index: number) => {
-          const leftPageNum = index * 2 + 1;
-          const rightPageNum = index * 2 + 2;
-          const layout = work.spreadLayout || 'paired';
+    <div className="max-w-[1440px] mx-auto px-6 md:px-14 pt-6 md:pt-12 pb-32">
+      {/* Part 1: Main Two-Page Book Spreads (2 different projects side-by-side) */}
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-20 md:gap-y-32 items-start">
+        {mainWorks.map((work: any, index: number) => {
+          const pageNum = index + 1;
+          const isRightPage = index % 2 === 1;
           const metaLine = [work.year, work.vimeoUrl ? 'with film' : null].filter(Boolean).join(', ');
 
           return (
-            <section key={work._id} className="py-16 md:py-28">
+            <div key={work._id}>
+              <div className={`hidden md:block text-[11px] text-neutral-400 mb-3 ${isRightPage ? 'text-right' : 'text-left'}`}>
+                {pageNum}
+              </div>
+
               <Link href={`/work/${work.slug}`} className="group block">
-                {layout === 'paired' && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-start">
-                    {/* Left Page */}
-                    <div>
-                      <div className="hidden md:block text-[11px] text-neutral-400 mb-3">{leftPageNum}</div>
-                      {work.mainImage && (
-                        <img
-                          src={urlFor(work.mainImage).width(1400).url()}
-                          alt={work.title}
-                          className="w-full h-auto object-contain group-hover:opacity-95 transition-opacity"
-                        />
-                      )}
-                      <div className="mt-3 text-xs text-neutral-500">
-                        {work.mainCaption || `${work.title}${metaLine ? ` — ${metaLine}` : ''}`}
-                      </div>
-                    </div>
-
-                    {/* Right Page */}
-                    <div>
-                      <div className="hidden md:block text-[11px] text-neutral-400 text-right mb-3">{rightPageNum}</div>
-                      {work.rightImage && (
-                        <img
-                          src={urlFor(work.rightImage).width(1400).url()}
-                          alt={`${work.title} detail`}
-                          className="w-full h-auto object-contain group-hover:opacity-95 transition-opacity"
-                        />
-                      )}
-                      {work.rightCaption && (
-                        <div className="mt-3 text-xs text-neutral-500">{work.rightCaption}</div>
-                      )}
-                    </div>
-                  </div>
+                {work.mainImage && (
+                  <img
+                    src={urlFor(work.mainImage).width(1400).url()}
+                    alt={work.title}
+                    className="w-full h-auto object-contain group-hover:opacity-95 transition-opacity"
+                  />
                 )}
 
-                {layout === 'solo-left' && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-start">
-                    <div>
-                      <div className="hidden md:block text-[11px] text-neutral-400 mb-3">{leftPageNum}</div>
-                      {work.mainImage && (
-                        <img
-                          src={urlFor(work.mainImage).width(1400).url()}
-                          alt={work.title}
-                          className="w-full h-auto object-contain group-hover:opacity-95 transition-opacity"
-                        />
-                      )}
-                      <div className="mt-4">
-                        <h2 className="text-base font-normal text-neutral-900">{work.title}</h2>
-                        {metaLine && <p className="text-xs text-neutral-500 mt-0.5">{metaLine}</p>}
-                      </div>
-                    </div>
-                    <div className="hidden md:block text-[11px] text-neutral-400 text-right">{rightPageNum}</div>
-                  </div>
-                )}
-
-                {layout === 'solo-right' && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-start">
-                    <div className="hidden md:block text-[11px] text-neutral-400">{leftPageNum}</div>
-                    <div>
-                      <div className="hidden md:block text-[11px] text-neutral-400 text-right mb-3">{rightPageNum}</div>
-                      {work.mainImage && (
-                        <img
-                          src={urlFor(work.mainImage).width(1400).url()}
-                          alt={work.title}
-                          className="w-full h-auto object-contain group-hover:opacity-95 transition-opacity"
-                        />
-                      )}
-                      <div className="mt-4">
-                        <h2 className="text-base font-normal text-neutral-900">{work.title}</h2>
-                        {metaLine && <p className="text-xs text-neutral-500 mt-0.5">{metaLine}</p>}
-                      </div>
-                    </div>
-                  </div>
-                )}
+                <div className="mt-4">
+                  <h2 className="text-base font-normal text-neutral-900">{work.title}</h2>
+                  {(work.mainCaption || metaLine) && (
+                    <p className="text-xs text-neutral-500 mt-0.5">
+                      {work.mainCaption || metaLine}
+                    </p>
+                  )}
+                </div>
               </Link>
-            </section>
+            </div>
           );
         })}
-      </div>
+      </section>
 
       {/* Part 2: Additional Works Index (Visual transition into smaller catalogue grid) */}
       {archiveWorks.length > 0 && (
-        <section className="pt-20 md:pt-32 mt-8 border-t border-neutral-200">
+        <section className="pt-20 md:pt-32 mt-24 md:mt-36 border-t border-neutral-200">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-12 md:gap-x-10 md:gap-y-16">
             {archiveWorks.map((work: any) => (
               <Link key={work._id} href={`/work/${work.slug}`} className="group block">
@@ -156,3 +98,4 @@ export default async function HomePage() {
     </div>
   );
 }
+
