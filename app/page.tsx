@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { client, urlFor } from '@/sanity/client';
 
-export const revalidate = 60;
+export const runtime = 'edge';
+export const dynamic = 'force-dynamic';
+
 
 async function getWorks() {
   return client.fetch(`
