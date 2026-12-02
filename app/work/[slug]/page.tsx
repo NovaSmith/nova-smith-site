@@ -9,8 +9,8 @@ function getVimeoEmbedUrl(url?: string) {
   if (!url) return null;
   const match = url.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-zA-Z0-9]+))?/);
   if (!match) return null;
-  const id = match[1];
-  const hash = match[2] ? `?h=${match[2]}` : '';
+  const id = match.at(1);
+  const hash = match.at(2) ? `?h=${match.at(2)}` : '';
   return `https://vimeo.com{id}${hash}`;
 }
 
@@ -31,7 +31,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
 
   const vimeoEmbed = getVimeoEmbedUrl(work.vimeoUrl);
   const contactEmail = about?.email || 'studio@novasmith.co.uk';
-  const hasSecondaryMedia = Boolean(vimeoEmbed) || (work.gallery && work.gallery.length > 0);
+  const hasSecondaryMedia = Boolean(vimeoEmbed) || Boolean(work.gallery?.length);
 
   return (
     <article className="max-w-[1440px] mx-auto px-6 md:px-14 pt-8 md:pt-14 pb-32">
@@ -139,3 +139,4 @@ export default async function ProjectPage({ params }: { params: { slug: string }
     </article>
   );
 }
+
