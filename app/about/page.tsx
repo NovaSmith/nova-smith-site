@@ -1,12 +1,38 @@
-import { PortableText } from '@portabletext/react';
-import { client, urlFor } from '@/sanity/client';
-
 export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
 
+import { PortableText } from '@portabletext/react';
+import { client, urlFor } from '@/sanity/client';
+
+function formatInstagram(raw?: string) {
+  if (!raw) return null;
+  const cleaned = raw.trim().replace(/\/+$/, '');
+  if (cleaned.startsWith('http')) {
+    const handle = cleaned.split('/').pop() || cleaned;
+    return { href: cleaned, label: handle.startsWith('@') ? handle : `@${handle}` };
+  }
+  const handle = cleaned.replace(/^@/, '');
+  return { href: `https://instagram.com{handle}`, label: `@${handle}` };
+}
+
+const portableComponents = {
+  marks: {
+    link: ({ children, value }: any) => (
+      <a
+        href={value?.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline underline-offset-4 hover:opacity-60 transition-opacity"
+      >
+        {children}
+      </a>
+    ),
+  },
+};
 
 export default async function AboutPage() {
   const about = await client.fetch(`*[_type == "about"][0]`);
+  const insta = formatInstagram(about?.instagram);
 
   return (
     <div className="max-w-[1440px] mx-auto px-6 md:px-14 pt-8 md:pt-14 pb-32">
@@ -30,16 +56,16 @@ export default async function AboutPage() {
                 </a>
               </p>
             )}
-            {about?.instagram && (
+            {insta && (
               <p>
                 <span className="text-neutral-500 inline-block w-24">Instagram</span>
                 <a
-                  href={`https://instagram.com{about.instagram.replace('@', '')}`}
+                  href={insta.href}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="underline underline-offset-4 hover:opacity-60"
                 >
-                  {about.instagram}
+                  {insta.label}
                 </a>
               </p>
             )}
@@ -54,7 +80,7 @@ export default async function AboutPage() {
 
           {about?.biography ? (
             <div className="space-y-4 text-sm md:text-[15px] leading-relaxed text-neutral-800">
-              <PortableText value={about.biography} />
+              <PortableText value={about.biography} components={portableComponents} />
             </div>
           ) : (
             <p className="text-sm text-neutral-500">
@@ -67,7 +93,7 @@ export default async function AboutPage() {
               <h2 className="text-xs uppercase tracking-widest text-neutral-500 mb-3">
                 Selected Exhibitions & Awards
               </h2>
-              <PortableText value={about.exhibitions} />
+              <PortableText value={about.exhibitions} components={portableComponents} />
             </div>
           )}
         </div>
