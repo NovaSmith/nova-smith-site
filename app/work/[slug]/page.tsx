@@ -7,34 +7,22 @@ import { client, urlFor } from '@/sanity/client';
 
 function getVimeoEmbedUrl(url?: string) {
   if (!url) return null;
-  const numbers = url.replace(/\D+/g, ' ').trim().split(' ');
-  const id = numbers.at(0);
-  if (!id) return null;
-  const hashMatch = url.match(/vimeo\.com\/\d+\/([a-zA-Z0-9]+)/);
-  const hash = hashMatch?.at(1) ? `?h=${hashMatch.at(1)}` : '';
-  return `https://vimeo.com{id}${hash}`;
+  const match = url.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-zA-Z0-9]+))?/);
+  if (!match) return null;
+  const id = match[1];
+  const hash = match[2] ? `?h=${match[2]}` : '';
+ return `https://player.vimeo.com/video/${id}${hash}`;
 }
 
 export default async function ProjectPage({ params }: { params: { slug: string } }) {
-  const [workList, aboutList] = await Promise.all([
-    client.fetch(
-      `*[_type == "artwork" && slug.current == $slug]`,
-      { slug: params.slug },
-      { cache: 'no-store' }
-    ),
-    client.fetch(
-      `*[_type == "about"]{ email }`,
-      {},
-      { cache: 'no-store' }
-    ),
+  const [work, about] = await Promise.all([
+    client.fetch(`*[_type == "artwork" && slug.current == $slug][0]`, { slug: params.slug }),
+    client.fetch(`*[_type == "about"][0]{ email }`),
   ]);
-
-  const work = Array.isArray(workList) ? workList.at(0) : workList;
-  const about = Array.isArray(aboutList) ? aboutList.at(0) : aboutList;
 
   if (!work) {
     return (
-      <div className="max-w-7xl mx-auto px-6 md:px-14 py-24">
+      <div className="max-w-[1440px] mx-auto px-6 md:px-14 py-24">
         <p className="text-sm text-neutral-500">Project not found.</p>
         <Link href="/" className="text-sm underline mt-4 inline-block">Return to Works</Link>
       </div>
@@ -43,12 +31,13 @@ export default async function ProjectPage({ params }: { params: { slug: string }
 
   const vimeoEmbed = getVimeoEmbedUrl(work.vimeoUrl);
   const contactEmail = about?.email || 'studio@novasmith.co.uk';
-  const hasSecondaryMedia = Boolean(vimeoEmbed) || Boolean(work.gallery?.length);
+  const hasSecondaryMedia = Boolean(vimeoEmbed) || (work.gallery && work.gallery.length > 0);
 
   return (
-    <article className="max-w-7xl mx-auto px-6 md:px-14 pt-8 md:pt-14 pb-32">
+    <article className="max-w-[1440px] mx-auto px-6 md:px-14 pt-8 md:pt-14 pb-32">
       {/* Main Two-Page Project Spread */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-start">
+        {/* Left Page: Primary Artwork */}
         <div>
           {work.mainImage && (
             <img
@@ -59,17 +48,19 @@ export default async function ProjectPage({ params }: { params: { slug: string }
           )}
         </div>
 
+        {/* Right Page: Title, Specifications, Statement & Film Link */}
         <div className="md:pt-2 max-w-lg">
           <h1 className="text-3xl md:text-5xl font-light tracking-tight text-neutral-900 mb-8">
             {work.title}
           </h1>
 
+          {/* Specifications Table */}
           {(work.specs?.length > 0 || work.year) && (
-            <dl className="grid grid-cols-3 gap-y-2.5 text-sm mb-10">
+            <dl className="grid grid-cols-[140px_1fr] gap-y-2.5 text-sm mb-10">
               {work.specs?.map((row: any, idx: number) => (
                 <div key={idx} className="contents">
-                  <dt className="text-neutral-500 col-span-1">{row.label}</dt>
-                  <dd className="text-neutral-900 col-span-2">
+                  <dt className="text-neutral-500">{row.label}</dt>
+                  <dd className="text-neutral-900">
                     {row.value}
                     {work.availableToEnquire && row.label?.toLowerCase() === 'status' && (
                       <a
@@ -84,19 +75,21 @@ export default async function ProjectPage({ params }: { params: { slug: string }
               ))}
               {work.year && !work.specs?.some((s: any) => s.label?.toLowerCase() === 'year') && (
                 <>
-                  <dt className="text-neutral-500 col-span-1">Year</dt>
-                  <dd className="text-neutral-900 col-span-2">{work.year}</dd>
+                  <dt className="text-neutral-500">Year</dt>
+                  <dd className="text-neutral-900">{work.year}</dd>
                 </>
               )}
             </dl>
           )}
 
+          {/* Editorial Description / Statement */}
           {work.description && (
-            <div className="space-y-4 text-sm md:text-base leading-relaxed text-neutral-800">
+            <div className="space-y-4 text-sm md:text-[15px] leading-relaxed text-neutral-800">
               <PortableText value={work.description} />
             </div>
           )}
 
+          {/* Fallback Vimeo Link */}
           {work.vimeoUrl && (
             <div className="mt-10">
               <a
@@ -112,11 +105,11 @@ export default async function ProjectPage({ params }: { params: { slug: string }
         </div>
       </div>
 
-      {/* Film & Additional Detail Images (Inline full-scale two-page grid) */}
+      {/* Film & Additional Detail Images (Full-scale two-page spread grid) */}
       {hasSecondaryMedia && (
         <div className="mt-24 pt-16 border-t border-neutral-100 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-start">
           {vimeoEmbed && (
-            <div className="w-full bg-neutral-100" style={{ aspectRatio: '16 / 9', minHeight: '360px' }}>
+            <div className="w-full aspect-video bg-neutral-50">
               <iframe
                 src={vimeoEmbed}
                 className="w-full h-full border-0"
