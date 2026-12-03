@@ -11,7 +11,7 @@ function formatInstagram(raw?: string) {
     const handle = cleaned.split('/').pop() || cleaned;
     return { href: cleaned, label: handle.startsWith('@') ? handle : `@${handle}` };
   }
-  const handle = cleaned.replace(/^@/, '');
+  const handle = cleaned.replace(/^@/, '').replace(/^instagram\.com\//i, '').replace(/^www\.instagram\.com\//i, '');
   return { href: `https://instagram.com{handle}`, label: `@${handle}` };
 }
 
@@ -31,7 +31,7 @@ const portableComponents = {
 };
 
 export default async function AboutPage() {
-  const aboutList = await client.fetch(`*[_type == "about"]`);
+  const aboutList = await client.fetch(`*[_type == "about"]`, {}, { cache: 'no-store' });
   const about = Array.isArray(aboutList) ? aboutList.at(0) : aboutList;
   const insta = formatInstagram(about?.instagram);
 
