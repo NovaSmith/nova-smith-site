@@ -7,11 +7,18 @@ import { client, urlFor } from '@/sanity/client';
 
 function getVimeoEmbedUrl(url?: string) {
   if (!url) return null;
-  const match = url.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-zA-Z0-9]+))?/);
-  if (!match) return null;
-  const id = match[1];
-  const hash = match[2] ? `?h=${match[2]}` : '';
- return `https://player.vimeo.com/video/${id}${hash}`;
+  const numbers = url.replace(/\D+/g, ' ').trim().split(' ');
+  const id = numbers.at(0);
+  if (!id) return null;
+  const hashMatch = url.match(/vimeo\.com\/\d+\/([a-zA-Z0-9]+)/);
+  const params = new URLSearchParams({
+    background: '1',
+    autoplay: '1',
+    loop: '1',
+    muted: '1',
+  });
+  if (hashMatch?.at(1)) params.set('h', hashMatch.at(1)!);
+  return `https://player.vimeo.com/video/${id}?${params.toString()}`;
 }
 
 export default async function ProjectPage({ params }: { params: { slug: string } }) {
