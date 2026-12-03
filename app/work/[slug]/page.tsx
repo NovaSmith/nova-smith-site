@@ -103,10 +103,10 @@ export default async function ProjectPage({ params }: { params: { slug: string }
       {hasSecondaryMedia && (
         <div className="mt-24 pt-16 border-t border-neutral-100 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-start">
           {vimeoEmbed && (
-            <div className="-mx-6 md:mx-0 md:col-span-2 aspect-square md:aspect-video bg-white overflow-hidden pointer-events-none">
+                       <div className="relative md:col-span-2 aspect-3/4 md:aspect-video bg-white overflow-hidden pointer-events-none">
               <iframe
                 src={vimeoEmbed}
-                className="w-full h-full border-0"
+                className="w-full h-full border-0 scale-110 md:scale-100"
                 allow="autoplay; fullscreen; picture-in-picture"
                 allowFullScreen
                 title={`${work.title} film`}
