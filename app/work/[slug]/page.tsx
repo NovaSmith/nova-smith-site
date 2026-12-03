@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 import Link from 'next/link';
 import { PortableText } from '@portabletext/react';
 import { client, urlFor } from '@/sanity/client';
-
+import EnquireBox from '@/components/EnquireBox';
 function getVimeoEmbedUrl(url?: string) {
   if (!url) return null;
   const numbers = url.replace(/\D+/g, ' ').trim().split(' ');
