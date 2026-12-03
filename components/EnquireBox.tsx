@@ -1,0 +1,87 @@
+'use client';
+
+import { useState, FormEvent } from 'react';
+
+export default function EnquireBox({ title }: { title: string }) {
+  const state = useState({ open: false, status: 'idle' });
+  const current = Object.values(state).at(0) as { open: boolean; status: string };
+  const update = Object.values(state).at(1) as (val: { open: boolean; status: string }) => void;
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    update({ open: true, status: 'sending' });
+
+    const formData = new FormData(e.currentTarget);
+    formData.append('access_key', '50fbe564-20bc-4f58-9ee1-a2704895a13c');
+    formData.append('subject', `Artwork Enquiry: ${title}`);
+
+    const res = await fetch('https://web3forms.com', {
+      method: 'POST',
+      body: formData,
+    });
+
+    if (res.ok) {
+      update({ open: true, status: 'sent' });
+    } else {
+      update({ open: true, status: 'error' });
+    }
+  }
+
+  return (
+    <span className="inline-block">
+      <button
+        type="button"
+        onClick={() => update({ open: !current.open, status: 'idle' })}
+        className="ml-3 underline underline-offset-4 text-neutral-600 hover:text-neutral-900 cursor-pointer"
+      >
+        {current.open ? 'Close' : 'Enquire'}
+      </button>
+
+      {current.open && (
+        <div className="mt-4 pt-4 border-t border-neutral-200 max-w-sm">
+          {current.status === 'sent' ? (
+            <p className="text-neutral-700 text-xs leading-relaxed">
+              Thank you. Your enquiry regarding <span className="italic">{title}</span> has been received, and Nova will respond shortly.
+            </p>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-3">
+              <input
+                type="text"
+                name="name"
+                required
+                placeholder="Your name"
+                className="w-full border-b border-neutral-300 py-1.5 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none bg-transparent"
+              />
+              <input
+                type="email"
+                name="email"
+                required
+                placeholder="Your email"
+                className="w-full border-b border-neutral-300 py-1.5 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none bg-transparent"
+              />
+              <textarea
+                name="message"
+                rows={3}
+                required
+                defaultValue={`I would like to enquire about ${title}.`}
+                className="w-full border-b border-neutral-300 py-1.5 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none bg-transparent resize-none"
+              />
+              <div className="pt-1 flex items-center justify-between">
+                <button
+                  type="submit"
+                  disabled={current.status === 'sending'}
+                  className="text-xs uppercase tracking-widest text-neutral-900 underline underline-offset-4 hover:text-neutral-500 disabled:opacity-50 cursor-pointer"
+                >
+                  {current.status === 'sending' ? 'Sending...' : 'Send enquiry'}
+                </button>
+                {current.status === 'error' && (
+                  <span className="text-xs text-red-600">Something went wrong. Please try again.</span>
+                )}
+              </div>
+            </form>
+          )}
+        </div>
+      )}
+    </span>
+  );
+}
