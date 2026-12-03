@@ -109,7 +109,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
       {hasSecondaryMedia && (
         <div className="mt-24 pt-16 border-t border-neutral-100 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-start">
           {vimeoEmbed && (
-            <div className="w-full aspect-video bg-neutral-50">
+            <div className="w-full bg-neutral-50" style={{ aspectRatio: '16 / 9' }}>
               <iframe
                 src={vimeoEmbed}
                 className="w-full h-full border-0"
