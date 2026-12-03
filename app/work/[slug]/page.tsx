@@ -70,12 +70,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
                   <dd className="text-neutral-900">
                     {row.value}
                     {work.availableToEnquire && row.label?.toLowerCase() === 'status' && (
-                      <a
-                        href={`mailto:${contactEmail}?subject=${encodeURIComponent(`Enquiry: ${work.title}`)}`}
-                        className="ml-3 underline underline-offset-4 text-neutral-600 hover:text-neutral-900"
-                      >
-                        Enquire
-                      </a>
+                      <EnquireBox title={work.title} />
                     )}
                   </dd>
                 </div>
