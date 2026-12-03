@@ -7,17 +7,26 @@ import { client, urlFor } from '@/sanity/client';
 
 function getVimeoEmbedUrl(url?: string) {
   if (!url) return null;
-  const match = url.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+))?/);
-  if (!match) return null;
-  const id = match.at(1);
-  const hash = match.at(2) ? `?h=${match.at(2)}` : '';
+  const numbers = url.replace(/\D+/g, ' ').trim().split(' ');
+  const id = numbers.at(0);
+  if (!id) return null;
+  const hashMatch = url.match(/vimeo\.com\/\d+\/([a-zA-Z0-9]+)/);
+  const hash = hashMatch?.at(1) ? `?h=${hashMatch.at(1)}` : '';
   return `https://vimeo.com{id}${hash}`;
 }
 
 export default async function ProjectPage({ params }: { params: { slug: string } }) {
   const [workList, aboutList] = await Promise.all([
-    client.fetch(`*[_type == "artwork" && slug.current == $slug]`, { slug: params.slug }),
-    client.fetch(`*[_type == "about"]{ email }`),
+    client.fetch(
+      `*[_type == "artwork" && slug.current == $slug]`,
+      { slug: params.slug },
+      { cache: 'no-store' }
+    ),
+    client.fetch(
+      `*[_type == "about"]{ email }`,
+      {},
+      { cache: 'no-store' }
+    ),
   ]);
 
   const work = Array.isArray(workList) ? workList.at(0) : workList;
@@ -103,11 +112,11 @@ export default async function ProjectPage({ params }: { params: { slug: string }
         </div>
       </div>
 
-      {/* Film & Additional Detail Images (Full-scale two-page spread grid) */}
+      {/* Film & Additional Detail Images (Inline full-scale two-page grid) */}
       {hasSecondaryMedia && (
         <div className="mt-24 pt-16 border-t border-neutral-100 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-start">
           {vimeoEmbed && (
-            <div className="w-full bg-neutral-100" style={{ aspectRatio: '16 / 9' }}>
+            <div className="w-full bg-neutral-100" style={{ aspectRatio: '16 / 9', minHeight: '360px' }}>
               <iframe
                 src={vimeoEmbed}
                 className="w-full h-full border-0"
