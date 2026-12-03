@@ -96,19 +96,6 @@ export default async function ProjectPage({ params }: { params: { slug: string }
             </div>
           )}
 
-          {/* Fallback Vimeo Link */}
-          {work.vimeoUrl && (
-            <div className="mt-10">
-              <a
-                href={work.vimeoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm underline underline-offset-4 text-neutral-800 hover:text-neutral-500 transition-colors"
-              >
-                Film not playing? Open it on Vimeo
-              </a>
-            </div>
-          )}
         </div>
       </div>
 
