@@ -103,12 +103,6 @@ export default async function ShopPage() {
                   >
                     Buy
                   </a>
-                  <Link
-                    href={'/work/' + item.slug}
-                    className="underline underline-offset-4 text-neutral-500 hover:text-neutral-900"
-                  >
-                    Enquire
-                  </Link>
                 </div>
               </div>
             </div>
