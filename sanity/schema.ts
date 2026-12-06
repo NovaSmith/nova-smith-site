@@ -30,7 +30,22 @@ const artwork = defineType({
         layout: 'radio',
       },
       initialValue: 'main',
+    }),    defineField({
+      name: 'price',
+      title: 'Shop Price (GBP)',
+      type: 'number',
     }),
+    defineField({
+      name: 'sumupUrl',
+      title: 'SumUp Payment Link',
+      type: 'url',
+    }),
+    defineField({
+      name: 'dotColor',
+      title: 'Shop Colour Dot (Hex, e.g. #ec4899)',
+      type: 'string',
+    }),
+
     defineField({
       name: 'order',
       title: 'Sequence Order (1, 2, 3...)',
