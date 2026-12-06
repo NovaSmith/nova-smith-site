@@ -25,7 +25,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav className="flex items-center gap-7 md:gap-10 text-sm text-neutral-600">
               <Link href="/" className="hover:text-neutral-900 transition-colors">
                 Works
-              </Link>
+              </Link>            <Link href="/shop" className="hover:text-neutral-900 transition-colors">
+              Shop
+            </Link>
               <Link href="/about" className="hover:text-neutral-900 transition-colors">
                 About
               </Link>
