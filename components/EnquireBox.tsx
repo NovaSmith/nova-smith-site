@@ -12,17 +12,31 @@ export default function EnquireBox({ title }: { title: string }) {
     update({ open: true, status: 'sending' });
 
     const formData = new FormData(e.currentTarget);
-    formData.append('access_key', '50fbe564-20bc-4f58-9ee1-a2704895a13c');
-    formData.append('subject', `Artwork Enquiry: ${title}`);
+    const payload = {
+      access_key: '50fbe564-20bc-4f58-9ee1-a2704895a13c',
+      subject: `Artwork Enquiry: ${title}`,
+      name: formData.get('name'),
+      email: formData.get('email'),
+      message: formData.get('message'),
+    };
 
-    const res = await fetch('https://web3forms.com', {
-      method: 'POST',
-      body: formData,
-    });
+    try {
+      const res = await fetch('https://web3forms.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
 
-    if (res.ok) {
-      update({ open: true, status: 'sent' });
-    } else {
+      const data = await res.json();
+      if (data.success) {
+        update({ open: true, status: 'sent' });
+      } else {
+        update({ open: true, status: 'error' });
+      }
+    } catch {
       update({ open: true, status: 'error' });
     }
   }
