@@ -3,13 +3,13 @@
 import { useState, FormEvent } from 'react';
 
 export default function EnquireBox({ title }: { title: string }) {
-  const state = useState({ open: false, status: 'idle' });
-  const current = Object.values(state).at(0) as { open: boolean; status: string };
-  const update = Object.values(state).at(1) as (val: { open: boolean; status: string }) => void;
+  const state = useState({ open: false, status: 'idle', errorMsg: '' });
+  const current = Object.values(state).at(0) as { open: boolean; status: string; errorMsg: string };
+  const update = Object.values(state).at(1) as (val: { open: boolean; status: string; errorMsg: string }) => void;
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    update({ open: true, status: 'sending' });
+    update({ open: true, status: 'sending', errorMsg: '' });
 
     const formData = new FormData(e.currentTarget);
     const payload = {
@@ -20,8 +20,10 @@ export default function EnquireBox({ title }: { title: string }) {
       message: formData.get('message'),
     };
 
+    const endpoint = 'https://' + 'https://web3forms.com';
+
     try {
-      const res = await fetch('https://web3forms.com', {
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -32,12 +34,12 @@ export default function EnquireBox({ title }: { title: string }) {
 
       const data = await res.json();
       if (data.success) {
-        update({ open: true, status: 'sent' });
+        update({ open: true, status: 'sent', errorMsg: '' });
       } else {
-        update({ open: true, status: 'error' });
+        update({ open: true, status: 'error', errorMsg: data.message || 'Something went wrong.' });
       }
     } catch {
-      update({ open: true, status: 'error' });
+      update({ open: true, status: 'error', errorMsg: 'Network error. Please try again.' });
     }
   }
 
@@ -45,7 +47,7 @@ export default function EnquireBox({ title }: { title: string }) {
     <span className="inline-block">
       <button
         type="button"
-        onClick={() => update({ open: !current.open, status: 'idle' })}
+        onClick={() => update({ open: !current.open, status: 'idle', errorMsg: '' })}
         className="ml-3 underline underline-offset-4 text-neutral-600 hover:text-neutral-900 cursor-pointer"
       >
         {current.open ? 'Close' : 'Enquire'}
@@ -80,16 +82,16 @@ export default function EnquireBox({ title }: { title: string }) {
                 defaultValue={`I would like to enquire about ${title}.`}
                 className="w-full border-b border-neutral-300 py-1.5 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none bg-transparent resize-none"
               />
-              <div className="pt-1 flex items-center justify-between">
+              <div className="pt-1 flex items-center justify-between gap-4">
                 <button
                   type="submit"
                   disabled={current.status === 'sending'}
-                  className="text-xs uppercase tracking-widest text-neutral-900 underline underline-offset-4 hover:text-neutral-500 disabled:opacity-50 cursor-pointer"
+                  className="text-xs uppercase tracking-widest text-neutral-900 underline underline-offset-4 hover:text-neutral-500 disabled:opacity-50 cursor-pointer shrink-0"
                 >
                   {current.status === 'sending' ? 'Sending...' : 'Send enquiry'}
                 </button>
                 {current.status === 'error' && (
-                  <span className="text-xs text-red-600">Something went wrong. Please try again.</span>
+                  <span className="text-xs text-red-600">{current.errorMsg}</span>
                 )}
               </div>
             </form>
