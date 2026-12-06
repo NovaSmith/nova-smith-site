@@ -1,5 +1,5 @@
-import { client } from '../../sanity/lib/client';
 import Link from 'next/link';
+import { client, urlFor } from '@/sanity/client';
 
 export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
@@ -20,7 +20,7 @@ const SHOP_QUERY =
   'price,' +
   'sumupUrl,' +
   'dotColor,' +
-  '"imageUrl": mainImage.asset->url' +
+  'mainImage' +
   '}';
 
 export default async function ShopPage() {
@@ -56,9 +56,9 @@ export default async function ShopPage() {
                 href={'/work/' + item.slug}
                 className="w-full sm:w-36 shrink-0 bg-neutral-100"
               >
-                {item.imageUrl && (
+                {item.mainImage && (
                   <img
-                    src={item.imageUrl + '?w=600&auto=format'}
+                    src={urlFor(item.mainImage).width(600).auto('format').url()}
                     alt={item.title}
                     className="w-full h-auto object-cover"
                   />
@@ -118,4 +118,3 @@ export default async function ShopPage() {
     </main>
   );
 }
-
