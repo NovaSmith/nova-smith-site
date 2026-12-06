@@ -20,7 +20,7 @@ export default function EnquireBox({ title }: { title: string }) {
       message: formData.get('message'),
     };
 
-    const endpoint = 'https://' + 'https://web3forms.com';
+    const endpoint = 'https://api.' + 'web3forms.com' + '/submit';
 
     try {
       const res = await fetch(endpoint, {
