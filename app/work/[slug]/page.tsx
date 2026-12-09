@@ -41,7 +41,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
   const hasSecondaryMedia = Boolean(vimeoEmbed) || (work.gallery && work.gallery.length > 0);
 
   return (
-     <article className="max-w-[1440px] mx-auto px-6 md:px-14 pt-2 md:pt-4 pb-32">
+    <article className="max-w-[1440px] mx-auto px-6 md:px-14 pt-2 md:pt-4 pb-32">
       {/* Main Two-Page Project Spread */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-start">
         {/* Left Page: Primary Artwork */}
@@ -55,7 +55,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
           )}
         </div>
 
-        {/* Right Page: Title, Specifications, Statement & Film Link */}
+        {/* Right Page: Title, Specifications, Price, Statement & Film Link */}
         <div className="md:pt-12 max-w-lg">
           <h1 className="text-3xl md:text-4xl font-light tracking-tight text-neutral-900 leading-tight mb-8">
             {work.title.includes(': ') ? (
@@ -67,6 +67,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
               work.title
             )}
           </h1>
+
           {/* Specifications Table */}
           {(work.specs?.length > 0 || work.year) && (
             <dl className="grid grid-cols-[140px_1fr] gap-y-2.5 text-sm mb-10">
@@ -86,26 +87,30 @@ export default async function ProjectPage({ params }: { params: { slug: string }
                   <dt className="text-neutral-500">Year</dt>
                   <dd className="text-neutral-900">{work.year}</dd>
                 </>
-              )}  {work.price && (
-                <>
-                  <dt className="text-neutral-500">Price</dt>
-                  <dd className="text-neutral-900 flex items-center gap-4">
-                    <span>£{work.price}</span>
-                    {work.sumupUrl && (
-                      <a
-                        href={work.sumupUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline underline-offset-4 hover:text-neutral-500 transition-colors"
-                      >
-                        Buy
-                      </a>
-                    )}
-                  </dd>
-                </>
               )}
             </dl>
           )}
+
+          {/* Prominent Price & Buy Link */}
+          {work.price && (
+            <div className="flex items-center gap-6 pt-6 mt-6 mb-10 border-t border-neutral-200">
+              <span className="text-2xl font-light tracking-tight text-neutral-900">
+                £{work.price}
+              </span>
+              {work.sumupUrl && (
+                <a
+                  href={work.sumupUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-6 py-2.5 bg-neutral-900 text-white text-xs uppercase tracking-widest hover:bg-neutral-700 transition-colors"
+                >
+                  Buy
+                </a>
+              )}
+            </div>
+          )}
+
+          {/* Editorial Description / Statement */}
 
           {/* Editorial Description / Statement */}
           {work.description && (
