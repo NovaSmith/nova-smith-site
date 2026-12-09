@@ -43,7 +43,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
   return (
      <article className="max-w-[1440px] mx-auto px-6 md:px-14 pt-2 md:pt-4 pb-32">
       {/* Main Two-Page Project Spread */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-start">
         {/* Left Page: Primary Artwork */}
         <div>
           {work.mainImage && (
@@ -56,11 +56,17 @@ export default async function ProjectPage({ params }: { params: { slug: string }
         </div>
 
         {/* Right Page: Title, Specifications, Statement & Film Link */}
-        <div className="max-w-lg">
-          <h1 className="text-3xl md:text-5xl font-light tracking-tight text-neutral-900 mb-8">
-            {work.title}
+        <div className="md:pt-12 max-w-lg">
+          <h1 className="text-3xl md:text-4xl font-light tracking-tight text-neutral-900 leading-tight mb-8">
+            {work.title.includes(': ') ? (
+              <>
+                <span className="block">{work.title.split(': ').at(0)}:</span>
+                <span className="block">{work.title.split(': ').slice(1).join(': ')}</span>
+              </>
+            ) : (
+              work.title
+            )}
           </h1>
-
           {/* Specifications Table */}
           {(work.specs?.length > 0 || work.year) && (
             <dl className="grid grid-cols-[140px_1fr] gap-y-2.5 text-sm mb-10">
