@@ -1,23 +1,17 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import Link from 'next/link';
-import { client } from '@/sanity/client';
+import ExhibitionBanner from '@/components/ExhibitionBanner';
 import './globals.css';
 
-const inter = Inter({ subsets: Array('latin'), variable: '--font-inter' });
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
   title: 'Nova Smith',
   description: 'Contemporary metalwork, sculptural objects, and material studies by Nova Smith.',
 };
 
-const OB = String.fromCharCode(91);
-const CB = String.fromCharCode(93);
-const BANNER_QUERY = '*' + OB + '_type == "about"' + CB + OB + '0' + CB + '{ showBanner, bannerText, bannerUrl }';
-
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const about = await client.fetch(BANNER_QUERY);
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={inter.variable}>
       <body className="bg-white text-neutral-900 font-sans selection:bg-neutral-900 selection:text-white">
@@ -41,23 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </Link>
             </nav>
           </div>
-
-          {about?.showBanner && about?.bannerText && (
-            <div className="bg-neutral-900 text-white text-xs tracking-wide py-2.5 px-6 md:px-14 text-center">
-              {about.bannerUrl ? (
-                <a
-                  href={about.bannerUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:underline underline-offset-4"
-                >
-                  {about.bannerText}
-                </a>
-              ) : (
-                <span>{about.bannerText}</span>
-              )}
-            </div>
-          )}
+          <ExhibitionBanner />
         </header>
         <main>{children}</main>
       </body>
