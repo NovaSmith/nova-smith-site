@@ -41,7 +41,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
   const hasSecondaryMedia = Boolean(vimeoEmbed) || (work.gallery && work.gallery.length > 0);
 
   return (
-    <article className="max-w-[1440px] mx-auto px-6 md:px-14 pt-8 md:pt-14 pb-32">
+     <article className="max-w-[1440px] mx-auto px-6 md:px-14 pt-2 md:pt-4 pb-32">
       {/* Main Two-Page Project Spread */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center">
         {/* Left Page: Primary Artwork */}
