@@ -80,6 +80,23 @@ export default async function ProjectPage({ params }: { params: { slug: string }
                   <dt className="text-neutral-500">Year</dt>
                   <dd className="text-neutral-900">{work.year}</dd>
                 </>
+              )}  {work.price && (
+                <>
+                  <dt className="text-neutral-500">Price</dt>
+                  <dd className="text-neutral-900 flex items-center gap-4">
+                    <span>£{work.price}</span>
+                    {work.sumupUrl && (
+                      <a
+                        href={work.sumupUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline underline-offset-4 hover:text-neutral-500 transition-colors"
+                      >
+                        Buy
+                      </a>
+                    )}
+                  </dd>
+                </>
               )}
             </dl>
           )}
