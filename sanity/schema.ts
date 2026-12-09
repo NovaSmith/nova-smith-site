@@ -181,6 +181,21 @@ const about = defineType({
       name: 'instagram',
       title: 'Instagram Handle (e.g. @novasmith)',
       type: 'string',
+    }),    defineField({
+      name: 'showBanner',
+      title: 'Show Upcoming Exhibition Banner?',
+      type: 'boolean',
+      initialValue: false,
+    }),
+    defineField({
+      name: 'bannerText',
+      title: 'Exhibition Banner Text (e.g. Next exhibition: Alchemy, Goldsmiths’ Centre, 12–24 May)',
+      type: 'string',
+    }),
+    defineField({
+      name: 'bannerUrl',
+      title: 'Exhibition Banner Link (Optional)',
+      type: 'url',
     }),
   ],
 });
