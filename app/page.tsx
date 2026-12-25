@@ -36,30 +36,32 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="max-w-[1440px] mx-auto px-6 md:px-14 pt-6 md:pt-12 pb-32">
+    <div className="max-w-[1440px] mx-auto px-6 md:px-14 pt-4 md:pt-8 pb-32">
       {/* Part 1: Main Two-Page Book Spreads (2 different projects side-by-side) */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-20 md:gap-y-32 items-start">
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-20 md:gap-y-28 items-start">
         {mainWorks.map((work: any, index: number) => {
           const pageNum = index + 1;
           const isRightPage = index % 2 === 1;
           const metaLine = [work.year, work.vimeoUrl ? 'with film' : null].filter(Boolean).join(', ');
 
           return (
-            <div key={work._id}>
-              <div className={`hidden md:block text-[11px] text-neutral-400 mb-3 ${isRightPage ? 'text-right' : 'text-left'}`}>
+            <div key={work._id} className="flex flex-col">
+              <div className={`hidden md:block text-[11px] text-neutral-400 mb-2 ${isRightPage ? 'text-right' : 'text-left'}`}>
                 {pageNum}
               </div>
 
               <Link href={`/work/${work.slug}`} className="group block">
                 {work.mainImage && (
-                  <img
-                    src={urlFor(work.mainImage).width(1400).url()}
-                    alt={work.title}
-                    className="w-full h-auto object-contain group-hover:opacity-95 transition-opacity"
-                  />
+                  <div className={`flex ${isRightPage ? 'md:justify-end' : 'md:justify-start'}`}>
+                    <img
+                      src={urlFor(work.mainImage).width(1400).url()}
+                      alt={work.title}
+                      className="max-h-[68vh] w-auto max-w-full object-contain group-hover:opacity-95 transition-opacity"
+                    />
+                  </div>
                 )}
 
-                <div className="mt-4">
+                <div className={`mt-3 ${isRightPage ? 'md:text-right' : 'md:text-left'}`}>
                   <h2 className="text-base font-normal text-neutral-900">{work.title}</h2>
                   {(work.mainCaption || metaLine) && (
                     <p className="text-xs text-neutral-500 mt-0.5">
@@ -98,4 +100,3 @@ export default async function HomePage() {
     </div>
   );
 }
-
