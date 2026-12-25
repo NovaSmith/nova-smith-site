@@ -1,5 +1,76 @@
 import { defineField, defineType, type SchemaTypeDefinition } from 'sanity';
 
+const category = defineType({
+  name: 'category',
+  title: 'Work Category',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'title',
+      title: 'Category Title (e.g. Candelabras)',
+      type: 'string',
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'slug',
+      title: 'URL Slug',
+      type: 'slug',
+      options: { source: 'title', maxLength: 96 },
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'order',
+      title: 'Homepage Sequence Order (1, 2, 3...)',
+      type: 'number',
+      initialValue: 1,
+    }),
+    defineField({
+      name: 'subtitle',
+      title: 'Category Header / Subtitle (Shown under category title)',
+      type: 'string',
+    }),
+    defineField({
+      name: 'leftVideoFile',
+      title: 'Left Portrait Video (Upload MP4/MOV)',
+      type: 'file',
+      options: { accept: 'video/*' },
+    }),
+    defineField({
+      name: 'leftVideoUrl',
+      title: 'Or Left Video Direct URL (Optional if uploaded above)',
+      type: 'url',
+    }),
+    defineField({
+      name: 'leftCaption',
+      title: 'Left Video Caption (Optional)',
+      type: 'string',
+    }),
+    defineField({
+      name: 'rightVideoFile',
+      title: 'Right Portrait Video (Upload MP4/MOV)',
+      type: 'file',
+      options: { accept: 'video/*' },
+    }),
+    defineField({
+      name: 'rightVideoUrl',
+      title: 'Or Right Video Direct URL (Optional if uploaded above)',
+      type: 'url',
+    }),
+    defineField({
+      name: 'rightCaption',
+      title: 'Right Video Caption (Optional)',
+      type: 'string',
+    }),
+  ],
+  orderings: [
+    {
+      title: 'Sequence Order',
+      name: 'orderAsc',
+      by: [{ field: 'order', direction: 'asc' }],
+    },
+  ],
+});
+
 const artwork = defineType({
   name: 'artwork',
   title: 'Artwork / Project',
@@ -19,8 +90,14 @@ const artwork = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'categories',
+      title: 'Categories (Select which category pages this piece appears in)',
+      type: 'array',
+      of: [{ type: 'reference', to: [{ type: 'category' }] }],
+    }),
+    defineField({
       name: 'section',
-      title: 'Homepage Placement',
+      title: 'Category Page Placement',
       type: 'string',
       options: {
         list: [
@@ -248,5 +325,5 @@ const about = defineType({
 });
 
 export const schema: { types: SchemaTypeDefinition[] } = {
-  types: [artwork, about],
+  types: [category, artwork, about],
 };
