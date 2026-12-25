@@ -11,8 +11,28 @@ function formatInstagram(raw?: string) {
     const handle = cleaned.split('/').pop() || cleaned;
     return { href: cleaned, label: handle.startsWith('@') ? handle : `@${handle}` };
   }
-  const handle = cleaned.replace(/^@/, '').replace(/^instagram\.com\//i, '').replace(/^www\.instagram\.com\//i, '');
+  const handle = cleaned
+    .replace(/^@/, '')
+    .replace(/^instagram\.com\//i, '')
+    .replace(/^www\.instagram\.com\//i, '');
   return { href: `https://instagram.com{handle}`, label: `@${handle}` };
+}
+
+function formatDate(dateStr?: string) {
+  if (!dateStr) return '';
+  const date = new Date(`${dateStr}T00:00:00`);
+  return date.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+function formatDateRange(start?: string, end?: string) {
+  if (!start) return '';
+  const formattedStart = formatDate(start);
+  if (!end) return formattedStart;
+  return `${formattedStart} – ${formatDate(end)}`;
 }
 
 const portableComponents = {
@@ -87,12 +107,44 @@ export default async function AboutPage() {
             </p>
           )}
 
-          {about?.exhibitions && (
-            <div className="pt-6 border-t border-neutral-100 space-y-3 text-sm leading-relaxed text-neutral-800">
-              <h2 className="text-xs uppercase tracking-widest text-neutral-500 mb-3">
-                Selected Exhibitions & Awards
+          {about?.exhibitionsList && about.exhibitionsList.length > 0 && (
+            <div className="border border-neutral-200 p-6 md:p-8 bg-neutral-50/50 space-y-5">
+              <h2 className="text-xs uppercase tracking-widest text-neutral-500">
+                {about.exhibitionsHeading || 'Exhibitions'}
               </h2>
-              <PortableText value={about.exhibitions} components={portableComponents} />
+              <ul className="divide-y divide-neutral-200">
+                {about.exhibitionsList.map((ex: any, index: number) => {
+                  const dateRange = formatDateRange(ex.startDate, ex.endDate);
+                  return (
+                    <li key={ex._key || index} className="py-3.5 first:pt-0 last:pb-0">
+                      <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
+                        <span className="text-sm font-normal text-neutral-900">
+                          {ex.url ? (
+                            <a
+                              href={ex.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="underline underline-offset-4 hover:opacity-60 transition-opacity"
+                            >
+                              {ex.title}
+                            </a>
+                          ) : (
+                            ex.title
+                          )}
+                        </span>
+                        {dateRange && (
+                          <span className="text-xs text-neutral-500 shrink-0">
+                            {dateRange}
+                          </span>
+                        )}
+                      </div>
+                      {ex.venue && (
+                        <p className="text-xs text-neutral-600 mt-1">{ex.venue}</p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           )}
         </div>
