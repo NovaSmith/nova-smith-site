@@ -1,57 +1,5 @@
 import { defineField, defineType, type SchemaTypeDefinition } from 'sanity';
 
-const category = defineType({
-  name: 'category',
-  title: 'Work Category',
-  type: 'document',
-  fields: [
-    defineField({
-      name: 'title',
-      title: 'Category Name (e.g. Candelabras)',
-      type: 'string',
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: 'slug',
-      title: 'URL Slug',
-      type: 'slug',
-      options: { source: 'title', maxLength: 96 },
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: 'order',
-      title: 'Homepage Sequence Order (1, 2, 3...)',
-      type: 'number',
-      initialValue: 1,
-    }),
-    defineField({
-      name: 'subtitle',
-      title: 'Short Category Header / Subtitle (Optional)',
-      type: 'string',
-      description: 'Shown at the top of the category portfolio page.',
-    }),
-    defineField({
-      name: 'videoLeft',
-      title: 'Left Portrait Video (Vimeo URL or Direct MP4)',
-      type: 'url',
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: 'videoRight',
-      title: 'Right Portrait Video (Vimeo URL or Direct MP4)',
-      type: 'url',
-      validation: (Rule) => Rule.required(),
-    }),
-  ],
-  orderings: [
-    {
-      title: 'Sequence Order',
-      name: 'orderAsc',
-      by: [{ field: 'order', direction: 'asc' }],
-    },
-  ],
-});
-
 const artwork = defineType({
   name: 'artwork',
   title: 'Artwork / Project',
@@ -71,19 +19,18 @@ const artwork = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
-      name: 'categories',
-      title: 'Categories (Select one or more)',
-      type: 'array',
-      of: [{ type: 'reference', to: [{ type: 'category' }] }],
-      validation: (Rule) => Rule.min(1),
-    }),
-    defineField({
-      name: 'headerSubtitle',
-      title: 'Short Header / Material Summary',
+      name: 'section',
+      title: 'Homepage Placement',
       type: 'string',
-      description: 'Shown under the title on category portfolio cards (e.g. Slip-cast Parian ceramic, 2026).',
-    }),
-    defineField({
+      options: {
+        list: [
+          { title: 'Main Two-Page Spreads (Top Sequence)', value: 'main' },
+          { title: 'Additional Works Grid (Lower Index)', value: 'archive' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'main',
+    }),    defineField({
       name: 'price',
       title: 'Shop Price (GBP)',
       type: 'number',
@@ -98,6 +45,7 @@ const artwork = defineType({
       title: 'Shop Colour Dot (Hex, e.g. #ec4899)',
       type: 'string',
     }),
+
     defineField({
       name: 'order',
       title: 'Sequence Order (1, 2, 3...)',
@@ -171,6 +119,7 @@ const artwork = defineType({
       name: 'vimeoUrl',
       title: 'Vimeo Film Link (Optional)',
       type: 'url',
+      description: 'Paste the Vimeo link here to embed the film and show ", with film" on the homepage.',
     }),
     defineField({
       name: 'description',
@@ -196,25 +145,12 @@ const artwork = defineType({
 
 const about = defineType({
   name: 'about',
-  title: 'About Page & Site Intro',
+  title: 'About Page',
   type: 'document',
   fields: [
     defineField({
-      name: 'studioNoteTitle',
-      title: 'Homepage Intro Label (e.g. Studio Note, Practice, On Making)',
-      type: 'string',
-      initialValue: 'On Making',
-    }),
-    defineField({
-      name: 'studioNote',
-      title: 'Homepage Intro Statement',
-      type: 'text',
-      rows: 4,
-      description: 'Short, direct statement explaining you and your work on the homepage.',
-    }),
-    defineField({
       name: 'heading',
-      title: 'About Page Heading',
+      title: 'Heading',
       type: 'string',
       initialValue: 'About',
     }),
@@ -232,7 +168,7 @@ const about = defineType({
     }),
     defineField({
       name: 'exhibitions',
-      title: 'Selected Exhibitions & Awards (Editable Box on About Page)',
+      title: 'Selected Exhibitions & Awards',
       type: 'array',
       of: [{ type: 'block' }],
     }),
@@ -245,10 +181,25 @@ const about = defineType({
       name: 'instagram',
       title: 'Instagram Handle (e.g. @novasmith)',
       type: 'string',
+    }),    defineField({
+      name: 'showBanner',
+      title: 'Show Upcoming Exhibition Banner?',
+      type: 'boolean',
+      initialValue: false,
+    }),
+    defineField({
+      name: 'bannerText',
+      title: 'Exhibition Banner Text (e.g. Next exhibition: Alchemy, Goldsmiths’ Centre, 12–24 May)',
+      type: 'string',
+    }),
+    defineField({
+      name: 'bannerUrl',
+      title: 'Exhibition Banner Link (Optional)',
+      type: 'url',
     }),
   ],
 });
 
 export const schema: { types: SchemaTypeDefinition[] } = {
-  types: [category, artwork, about],
+  types: [artwork, about],
 };
