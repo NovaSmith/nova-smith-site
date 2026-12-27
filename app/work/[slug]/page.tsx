@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { PortableText } from '@portabletext/react';
 import { client, urlFor } from '@/sanity/client';
 import EnquireBox from '@/components/EnquireBox';
+
 function getVimeoEmbedUrl(url?: string) {
   if (!url) return null;
   const numbers = url.replace(/\D+/g, ' ').trim().split(' ');
@@ -21,9 +22,24 @@ function getVimeoEmbedUrl(url?: string) {
   return `https://player.vimeo.com/video/${id}?${params.toString()}`;
 }
 
-export default async function ProjectPage({ params }: { params: { slug: string } }) {
+export default async function ProjectPage({
+  params,
+  searchParams,
+}: {
+  params: { slug: string };
+  searchParams?: { from?: string };
+}) {
   const [work, about] = await Promise.all([
-    client.fetch(`*[_type == "artwork" && slug.current == $slug][0]`, { slug: params.slug }),
+    client.fetch(
+      `*[_type == "artwork" && slug.current == $slug][0] {
+        ...,
+        categories[]-> {
+          title,
+          "slug": slug.current
+        }
+      }`,
+      { slug: params.slug }
+    ),
     client.fetch(`*[_type == "about"][0]{ email }`),
   ]);
 
@@ -31,10 +47,16 @@ export default async function ProjectPage({ params }: { params: { slug: string }
     return (
       <div className="max-w-[1440px] mx-auto px-6 md:px-14 py-24">
         <p className="text-sm text-neutral-500">Project not found.</p>
-        <Link href="/" className="text-sm underline mt-4 inline-block">Return to Works</Link>
+        <Link href="/" className="text-sm underline mt-4 inline-block">
+          Return to Works
+        </Link>
       </div>
     );
   }
+
+  const activeCategory =
+    work.categories?.find((c: any) => c.slug === searchParams?.from) ||
+    work.categories?.[0];
 
   const vimeoEmbed = getVimeoEmbedUrl(work.vimeoUrl);
   const contactEmail = about?.email || 'studio@novasmith.co.uk';
@@ -42,6 +64,29 @@ export default async function ProjectPage({ params }: { params: { slug: string }
 
   return (
     <article className="max-w-[1440px] mx-auto px-6 md:px-14 pt-2 md:pt-4 pb-32">
+      {/* Wayfinding Breadcrumb */}
+      <nav
+        aria-label="Breadcrumb"
+        className="text-xs text-neutral-400 mb-8 pb-4 border-b border-neutral-100"
+      >
+        <Link href="/" className="hover:text-neutral-900 transition-colors">
+          Works
+        </Link>
+        {activeCategory && (
+          <>
+            <span className="mx-2">/</span>
+            <Link
+              href={`/works/${activeCategory.slug}`}
+              className="hover:text-neutral-900 transition-colors"
+            >
+              {activeCategory.title}
+            </Link>
+          </>
+        )}
+        <span className="mx-2">/</span>
+        <span className="text-neutral-900">{work.title}</span>
+      </nav>
+
       {/* Main Two-Page Project Spread */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-start">
         {/* Left Page: Primary Artwork */}
@@ -111,14 +156,11 @@ export default async function ProjectPage({ params }: { params: { slug: string }
           )}
 
           {/* Editorial Description / Statement */}
-
-          {/* Editorial Description / Statement */}
           {work.description && (
             <div className="space-y-4 text-sm md:text-[15px] leading-relaxed text-neutral-800">
               <PortableText value={work.description} />
             </div>
           )}
-
         </div>
       </div>
 
@@ -149,8 +191,11 @@ export default async function ProjectPage({ params }: { params: { slug: string }
       )}
 
       <div className="mt-24 pt-8 border-t border-neutral-100">
-        <Link href="/" className="text-xs uppercase tracking-widest text-neutral-500 hover:text-neutral-900 transition-colors">
-          ← Back to Works
+        <Link
+          href={activeCategory ? `/works/${activeCategory.slug}` : '/'}
+          className="text-xs uppercase tracking-widest text-neutral-500 hover:text-neutral-900 transition-colors"
+        >
+          ← Back to {activeCategory ? activeCategory.title : 'Works'}
         </Link>
       </div>
     </article>
