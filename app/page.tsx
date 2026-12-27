@@ -2,7 +2,7 @@ export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
 
 import Link from 'next/link';
-import { client } from '@/sanity/client';
+import { client, urlFor } from '@/sanity/client';
 
 async function getCategories() {
   return client.fetch(`
@@ -12,8 +12,10 @@ async function getCategories() {
       "slug": slug.current,
       subtitle,
       "leftVideo": coalesce(leftVideoFile.asset->url, leftVideoUrl),
+      leftImage,
       leftCaption,
       "rightVideo": coalesce(rightVideoFile.asset->url, rightVideoUrl),
+      rightImage,
       rightCaption
     }
   `);
@@ -66,10 +68,10 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            {/* Paired Two-Page Video Spread */}
+            {/* Paired Two-Page Spread (Video or Image) */}
             <Link href={`/works/${cat.slug}`} className="group block">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 md:gap-x-12 gap-y-12 items-start">
-                {/* Left Video Page */}
+                {/* Left Page */}
                 <div className="flex md:justify-end">
                   <div className="inline-block max-w-full">
                     <div className="hidden md:block text-[11px] text-neutral-400 mb-2 text-left">
@@ -84,9 +86,15 @@ export default async function HomePage() {
                         playsInline
                         className="max-h-[68vh] w-auto max-w-full object-contain group-hover:opacity-95 transition-opacity"
                       />
+                    ) : cat.leftImage ? (
+                      <img
+                        src={urlFor(cat.leftImage).width(1400).url()}
+                        alt={cat.leftCaption || cat.title}
+                        className="max-h-[68vh] w-auto max-w-full object-contain group-hover:opacity-95 transition-opacity"
+                      />
                     ) : (
                       <div className="w-72 h-96 bg-neutral-100 flex items-center justify-center text-xs text-neutral-400">
-                        Add left video in Studio
+                        Add left video or image in Studio
                       </div>
                     )}
                     {cat.leftCaption && (
@@ -97,7 +105,7 @@ export default async function HomePage() {
                   </div>
                 </div>
 
-                {/* Right Video Page */}
+                {/* Right Page */}
                 <div className="flex md:justify-start">
                   <div className="inline-block max-w-full">
                     <div className="hidden md:block text-[11px] text-neutral-400 mb-2 text-right">
@@ -112,9 +120,15 @@ export default async function HomePage() {
                         playsInline
                         className="max-h-[68vh] w-auto max-w-full object-contain group-hover:opacity-95 transition-opacity"
                       />
+                    ) : cat.rightImage ? (
+                      <img
+                        src={urlFor(cat.rightImage).width(1400).url()}
+                        alt={cat.rightCaption || cat.title}
+                        className="max-h-[68vh] w-auto max-w-full object-contain group-hover:opacity-95 transition-opacity"
+                      />
                     ) : (
                       <div className="w-72 h-96 bg-neutral-100 flex items-center justify-center text-xs text-neutral-400">
-                        Add right video in Studio
+                        Add right video or image in Studio
                       </div>
                     )}
                     {cat.rightCaption && (
