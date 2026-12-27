@@ -114,7 +114,7 @@ export default async function CategoryPage({ params }: { params: { slug: string 
                       {pageNum}
                     </div>
 
-                    <Link href={`/work/${work.slug}`} className="group block">
+                    <Link href={`/work/${work.slug}?from=${params.slug}`} className="group block">
                       {work.mainImage && (
                         <img
                           src={urlFor(work.mainImage).width(1400).url()}
@@ -143,7 +143,7 @@ export default async function CategoryPage({ params }: { params: { slug: string 
             <section className="pt-20 md:pt-32 mt-24 md:mt-36 border-t border-neutral-200">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-12 md:gap-x-10 md:gap-y-16">
                 {archiveWorks.map((work: any) => (
-                  <Link key={work._id} href={`/work/${work.slug}`} className="group block">
+                  <Link key={work._id} href={`/work/${work.slug}?from=${params.slug}`} className="group block">
                     {work.mainImage && (
                       <div className="aspect-[4/5] bg-neutral-50 overflow-hidden mb-3">
                         <img
