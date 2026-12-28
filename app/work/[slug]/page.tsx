@@ -137,23 +137,30 @@ export default async function ProjectPage({
           )}
 
           {/* Prominent Price & Buy Link */}
-          {work.price && (
-            <div className="flex items-center gap-6 pt-6 mt-6 mb-10 border-t border-neutral-200">
-              <span className="text-2xl font-light tracking-tight text-neutral-900">
-                £{work.price}
-              </span>
-              {work.sumupUrl && (
-                <a
-                  href={work.sumupUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-6 py-2.5 bg-neutral-900 text-white text-xs uppercase tracking-widest hover:bg-neutral-700 transition-colors"
-                >
-                  Buy
-                </a>
-              )}
-            </div>
-          )}
+{work.price && (
+  <div className="pt-6 mt-6 mb-10 border-t border-neutral-200">
+    <div className="flex items-center gap-6">
+      <span className="text-2xl font-light tracking-tight text-neutral-900">
+        £{work.price}
+      </span>
+      {work.sumupUrl && (
+        <a
+          href={work.sumupUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="px-6 py-2.5 bg-neutral-900 text-white text-xs uppercase tracking-widest hover:bg-neutral-700 transition-colors"
+        >
+          Buy
+        </a>
+      )}
+    </div>
+    {work.sumupUrl && (
+  <p className="text-xs text-neutral-500 mt-3">
+    Please add your postal address and phone number in the customer note box at checkout.
+  </p>
+    )}
+  </div>
+)}
 
           {/* Editorial Description / Statement */}
           {work.description && (
